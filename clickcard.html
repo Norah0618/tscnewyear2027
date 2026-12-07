@@ -537,6 +537,8 @@ function render(t, fx) {
   $('legR').setAttribute('transform', `rotate(${f2(-swing)} ${LEG_R[0]} ${LEG_R[1]})`);
   $('gpBody').setAttribute('transform', walking ? '' : `rotate(${f2(Math.sin(fx * 2.2) * 1.5)} ${HIP[0]} ${HIP[1]})`);   // 走路時身體不轉，停下時輕輕搖寶寶   // 停下時輕輕搖寶寶
 
+  // ── 提示點夕陽：白天、火車已經開走（p 37–56）時，夕陽上的閃爍圈圈再出現 ──
+  const tipOn = !RM && p > 37 && p < 56 && N < .05 && S.mode !== 'night';
   // ── 對話泡泡 ──
   const gpOn = p > 12.8 && p < 18.6, gpK = seg(p, 12.8, 13.1);              // 火車快到阿公旁邊時
   B_GP.setAttribute('opacity', gpOn && gA > .5 ? 1 : 0);
@@ -581,7 +583,7 @@ function render(t, fx) {
   // ── 提示點 ──
   const hp = [[SUN.x, SUN.y + sunK * 2700 - 400], [Math.max(700 + D, 900), 3300], [2445, 4900], [3600, 600]];
   HINTS.forEach((g, i) => { g.setAttribute('transform', `translate(${f0(hp[i][0])} ${f0(hp[i][1])}) scale(${f2(1 + .15 * Math.sin(fx * 5))})`); const onCard = i !== 1 || (330 + D < 3800 && 330 + D > -3200);   // 火車不在卡片裡時，不顯示它的提示點
-    g.setAttribute('opacity', S.hints && onCard ? f2(.5 + .5 * Math.sin(fx * 5)) : 0); });
+    g.setAttribute('opacity', (S.hints || (i === 0 && tipOn)) && onCard ? f2(.5 + .5 * Math.sin(fx * 5)) : 0); });   // 第 0 個是夕陽
   const A = RM ? 99 : fx;                               // 右側動畫的時間（減少動態：直接顯示完成）
   // ── logo：描邊 → 上色 → 描邊淡掉 ──
   LOGO.forEach(c => {
