@@ -45,7 +45,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:#2a2622;font-family:va
 /* ── 手機直式：第一屏＝吊飾＋logo＋吐司動畫；往下滑第二屏＝祝賀字、HAPPY NEW YEAR、貼紙、按鈕 ── */
 html.portrait,html.portrait body{height:auto;overflow-x:hidden;overflow-y:auto}
 html.portrait .stage{top:0;transform:none;width:100%;aspect-ratio:auto}
-html.portrait .ui{position:static;width:100%;flex-direction:column;gap:5px;padding:2px 8px calc(14px + env(safe-area-inset-bottom));opacity:.72}
+html.portrait .ui{position:absolute;left:0;width:100%;flex-direction:column;gap:5px;padding:0 8px;opacity:.72}
 html.portrait .tip{font-size:10.5px;white-space:normal;text-align:center;line-height:1.4}
 html.portrait .bar{gap:5px;flex-wrap:nowrap;justify-content:center}
 html.portrait .bar button{font-size:11px;padding:4px 10px;border-radius:14px}
@@ -279,7 +279,7 @@ html.portrait .bar button{font-size:11px;padding:4px 10px;border-radius:14px}
   const BOX = {
     garland: [3950, -20, 4050, 500], logo: [4089, 530, 3493, 1054], card: [820, 360, 3100, 3860],
     txt: [4295, 1913, 3050, 873], hny: [5297, 2992, 1097, 1015],
-    sheep: [4269, 2820, 803, 1204], girl: [6566, 2759, 954, 1384]
+    sheep: [4269, 2820, 803, 1204], girl: [6618, 2869, 854, 1206]
   };
   const place = (el, b, s, cx, top) => el.setAttribute('transform',
     `translate(${(cx - (b[0] + b[2] / 2) * s).toFixed(1)} ${(top - b[1] * s).toFixed(1)}) scale(${s.toFixed(4)})`);
@@ -290,13 +290,14 @@ html.portrait .bar button{font-size:11px;padding:4px 10px;border-radius:14px}
     if (key === lastKey) return; lastKey = key;          // 捲動時網址列伸縮不重排
     document.documentElement.classList.toggle('portrait', portrait);
     if (!portrait) {
-      svg.setAttribute('viewBox', '0 0 8000 4500'); svg.style.width = svg.style.height = '';
+      svg.setAttribute('viewBox', '0 0 8000 4500'); svg.style.width = svg.style.height = ''; ui.style.top = '';
       G.forEach(g => g.removeAttribute('transform')); return;
     }
     const VW = 4000, ppu = W / VW, Hs = Hv / ppu;      // 一屏的高度（SVG 單位）
     // ── 第一屏：吊飾（貼齊上緣）→ logo → 吐司動畫 ──
+    const uiH = ui.offsetHeight / ppu;               // 互動提醒＋按鈕放在吐司動畫正下方
     let sl = 3300 / BOX.logo[2], sc = 3560 / BOX.card[2];
-    const fixed1 = BOX.garland[3] + 160;
+    const fixed1 = BOX.garland[3] + 160 + uiH + 80;
     let need = BOX.logo[3] * sl + BOX.card[3] * sc;
     const room1 = Hs - fixed1 - 120;
     if (need > room1) { const f = room1 / need; sl *= f; sc *= f; need = room1; }
@@ -306,8 +307,9 @@ html.portrait .bar button{font-size:11px;padding:4px 10px;border-radius:14px}
     place(G[1], BOX.logo, sl, VW / 2, y); place(G[2], BOX.logo, sl, VW / 2, y);
     y += BOX.logo[3] * sl + 160 + gap1;
     place(G[3], BOX.card, sc, VW / 2, y);
+    ui.style.top = ((y + BOX.card[3] * sc + 60) * ppu) + 'px';
     // ── 第二屏：祝賀字＋圓點（整條曲線不裁切）→ HAPPY NEW YEAR → 羊、女孩 ──
-    const uiH = ui.offsetHeight / ppu, Hs2 = Math.max(Hs - uiH, 3000);
+    const Hs2 = Math.max(Hs, 3000);
     let st = Math.min(1.25, 3760 / BOX.txt[2]), sh = 1.7, sp = 1.45;
     const rowH = () => Math.max(BOX.sheep[3], BOX.girl[3]) * sp;
     need = BOX.txt[3] * st + BOX.hny[3] * sh + rowH();
